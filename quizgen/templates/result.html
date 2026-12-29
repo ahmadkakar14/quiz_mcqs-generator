@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}{% set pct = (100 * a.score / a.total)|round|int %}<div class="score"><svg viewBox="0 0 42 42" role="img" aria-label="{{ pct }} percent">
+<circle class="track" cx="21" cy="21" r="15.915"/><circle class="fill" cx="21" cy="21" r="15.915" stroke-dasharray="{{ pct }} {{ 100 - pct }}" stroke-dashoffset="25"/>
+<text x="21" y="23.5">{{ pct }}%</text></svg><div><h1>{{ a.score }} out of {{ a.total }}</h1>
+<p>{{ "Excellent work." if pct >= 80 else "Good effort. Review the ones you missed." if pct >= 50 else "Read the explanations below, then try again." }}</p>
+<a class="button" href="/take/{{ a.quiz }}">Try again</a> <a href="/">Dashboard</a></div></div>
+{% for q, chosen in rows %}<fieldset class="{{ 'right' if chosen == q.answer else 'wrong' }}"><legend>{{ loop.index }}. {{ q.question }}</legend>
+<p>Your answer: {{ q.options[chosen] if 0 <= chosen < q.options|length else "none" }} ({{ "correct" if chosen == q.answer else "incorrect" }})</p>
+<p>Correct answer: {{ q.options[q.answer] }}</p><p>{{ q.explanation }}</p></fieldset>{% endfor %}{% endblock %}

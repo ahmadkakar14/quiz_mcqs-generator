@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<div class="auth"><section class="hero"><h2>Turn lecture notes into quizzes</h2>
+<p>Upload material, check the questions, and share them with your class.</p>
+<div class="sample" aria-hidden="true"><b>Which pigment absorbs light in plants?</b>
+<span>Xylem</span><span class="picked">Chlorophyll</span><span>Glucose</span><span>Stomata</span></div></section>
+<section class="card"><h1>{{ "Create account" if signup else "Log in" }}</h1>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Email <input type="email" name="email" autocomplete="email" required value="{{ request.form.get('email', '') }}"></label>
+<label>Password <input type="password" name="password" id="pw" required {% if signup %}minlength="8" placeholder="At least 8 characters"{% endif %}></label>
+<label class="check"><input type="checkbox" id="show"> Show password</label>
+{% if signup %}<div class="roles"><label><input type="radio" name="role" value="student" checked> Student</label>
+<label><input type="radio" name="role" value="instructor"> Instructor</label></div>
+<label id="code">Instructor code <input name="code"></label>{% endif %}
+<button class="wide">{{ "Create account" if signup else "Log in" }}</button></form>
+<p>{{ "Already registered?" if signup else "New here?" }} <a href="{{ '/login' if signup else '/signup' }}">{{ "Log in" if signup else "Create an account" }}</a></p></section></div>
+<script>show.onchange = () => pw.type = show.checked ? "text" : "password";
+const code = document.getElementById("code");
+if (code) { const sync = () => code.hidden = !document.querySelector("[value=instructor]").checked;
+  document.querySelectorAll("[name=role]").forEach(r => r.onchange = sync); sync(); }</script>
+{% endblock %}

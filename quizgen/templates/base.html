@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:wght@700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><a href="/">Margin Quiz</a>{% if session.uid %}<nav><a href="/classes">Classes</a></nav><form method="post" action="/logout">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>{% else %}<nav><a href="/login">Log in</a> <a class="button" href="/signup">Get started</a></nav>{% endif %}</header>
+<main>{% for m in get_flashed_messages() %}<p class="note" role="alert">{{ m }}</p>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

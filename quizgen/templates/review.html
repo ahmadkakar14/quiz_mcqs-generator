@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}<h1>{{ quiz.title }}</h1>
+<p><a href="/quizzes/{{ quiz.id }}/results">View results and analytics</a></p>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% for q in questions %}{% set n = loop.index0 %}<fieldset><legend>Question {{ loop.index }}</legend>
+<label>Question <textarea name="text{{ n }}" rows="3" required>{{ q.question }}</textarea></label>
+{% for o in q.options %}<label>Option {{ loop.index }} <input name="opt{{ n }}_{{ loop.index0 }}" value="{{ o }}" required></label>{% endfor %}
+<label>Correct option <select name="ans{{ n }}">{% for i in range(q.options|length) %}<option value="{{ i }}" {% if i == q.answer %}selected{% endif %}>{{ i + 1 }}</option>{% endfor %}</select></label>
+<label>Explanation <textarea name="why{{ n }}" rows="2">{{ q.explanation }}</textarea></label>
+<label><input type="checkbox" name="drop" value="{{ n }}"> Remove this question</label>
+{% if quiz.source %}<button formaction="/quizzes/{{ quiz.id }}/regenerate/{{ n }}" formnovalidate>Replace question (discards unsaved edits)</button>{% endif %}</fieldset>{% endfor %}
+<label>Assign to student emails (leave blank for all students) <textarea name="assigned" rows="2">{{ quiz.assigned }}</textarea></label>
+<label>Class <select name="class_id"><option value="0">No class restriction</option>
+{% for c in classes %}<option value="{{ c.id }}" {% if c.id == quiz.class_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Deadline in UTC (optional) <input type="datetime-local" name="deadline" value="{{ quiz.deadline }}"></label>
+<label>Negative marking per wrong answer (0 to 1) <input type="number" name="negative" min="0" max="1" step="0.05" value="{{ quiz.negative }}"></label>
+<label>Time limit in minutes (0 for none) <input type="number" name="minutes" min="0" max="180" value="{{ quiz.minutes }}"></label>
+<label><input type="checkbox" name="publish" {% if quiz.published %}checked{% endif %}> Make available to students</label>
+<button>Save quiz</button></form>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<section class="launch"><div><h1>Your lecture notes, turned into a quiz</h1>
+<p>Upload material, generate questions, check every answer, then share with your class.</p>
+<a class="button bright" href="/signup">Create your first quiz</a></div>
+<div class="demo"><p class="src">From the notes: “Plants take in carbon dioxide through small openings called <mark id="key">stomata</mark>.”</p>
+<b>Through which openings do plants take in carbon dioxide?</b>
+<button type="button">Xylem</button><button type="button" data-right>Stomata</button><button type="button">Chloroplasts</button><button type="button">Root hairs</button>
+<p id="say" role="status">Try it: choose an answer.</p></div></section>
+<h2>From notes to results in three steps</h2>
+<ol class="steps"><li><h3>Add your material</h3><p>Upload a PDF, Word or text file, or paste your notes.</p></li>
+<li><h3>Review the questions</h3><p>Edit or remove anything before students see it.</p></li>
+<li><h3>See what was hard</h3><p>Find the questions your class missed and download the scores.</p></li></ol>
+<section class="closing"><h2>Ready for your next class?</h2><a class="button" href="/signup">Get started</a></section>
+<script>document.querySelectorAll(".demo button").forEach(b => b.onclick = () => {
+  const ok = b.hasAttribute("data-right");
+  document.querySelectorAll(".demo button").forEach(x => x.classList.remove("yes", "no"));
+  b.classList.add(ok ? "yes" : "no"); key.classList.toggle("show", ok);
+  say.textContent = ok ? "Correct. The answer is highlighted in the notes." : "Not quite. Read the notes and try again."; });</script>
+{% endblock %}

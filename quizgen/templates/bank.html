@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h1>Question bank</h1>
+<p>{{ "{:,}".format(total) }} questions{{ " matching your search" if term else "" }}. Source: SciQ by AllenAI, CC BY-NC 3.0.</p>
+<form><label>Search questions and answers <input type="search" name="q" value="{{ term }}"></label><button>Search</button></form>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<ul class="list">{% for r in rows %}<li><label class="check"><input type="checkbox" name="pick" value="{{ r.id }}">
+<span>{{ r.question }}<small>Answer: {{ r.correct }}</small></span></label></li>
+{% else %}<li>{{ "No matches." if term else "The bank is empty. Run the SciQ import to fill it." }}</li>{% endfor %}</ul>
+<p>Page {{ page }} of {{ pages }}
+{% if page > 1 %}<a href="{{ url_for('question_bank', q=term, page=page - 1) }}">Previous</a>{% endif %}
+{% if page < pages %}<a href="{{ url_for('question_bank', q=term, page=page + 1) }}">Next</a>{% endif %}</p>
+<label>Quiz title <input name="title"></label><button>Make quiz from selected</button></form>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<h1>Results: {{ quiz.title }}</h1>
+<p><a href="/quizzes/{{ quiz.id }}">Edit quiz</a></p>
+{% if rows %}<p><a class="button" href="/quizzes/{{ quiz.id }}/export.csv">Download CSV</a></p>
+<h2>Hardest questions first</h2>{% for text, pct, n in hardest %}<p>{{ text }}<br>
+<meter min="0" max="100" value="{{ pct }}" aria-label="Percent correct"></meter> {{ pct }}% correct from {{ n }} attempt{{ "" if n == 1 else "s" }}</p>{% endfor %}
+<h2>Students</h2><ul class="list">{% for r in rows %}<li>{{ r.email }} <b class="side">{{ r.score }}/{{ r.total }}</b></li>{% endfor %}</ul>
+{% else %}<p>No attempts yet. Publish the quiz and share it with students.</p>{% endif %}
+<form method="post" action="/quizzes/{{ quiz.id }}/delete" id="del"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label><input type="checkbox" required> I want to delete this quiz and all its results</label><button class="danger">Delete quiz</button></form>
+{% endblock %}

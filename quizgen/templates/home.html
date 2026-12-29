@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block body %}
+<div class="top"><div><h1>{{ "Instructor dashboard" if teacher else "Your quizzes" }}</h1>
+<p>{{ "Create, review and publish quizzes for your class." if teacher else "Pick a quiz and see how you're doing." }}</p></div>
+{% if teacher %}<span><a href="/bank">Question bank</a> <a class="button" href="#add">New material</a></span>{% endif %}</div>
+{% set ns = namespace(t=0) %}{% for a in history %}{% set ns.t = ns.t + 100 * a.score / a.total %}{% endfor %}
+<dl class="stats"><div><dt>Quizzes</dt><dd>{{ quizzes|length }}</dd></div><div><dt>Attempts</dt><dd>{{ history|length }}</dd></div>
+<div><dt>Average score</dt><dd>{{ (ns.t / history|length)|round|int ~ "%" if history else "None yet" }}</dd></div></dl>
+<h2>Quizzes</h2>
+{% if quizzes %}<input type="search" id="find" placeholder="Search quizzes" aria-label="Search quizzes">{% endif %}
+<ul class="grid">{% for q in quizzes %}<li><h3>{{ q.title }}</h3>
+<p><span class="tag {{ q.difficulty }}">{{ q.difficulty }}</span>{% if teacher %} <span class="tag">{{ "published" if q.published else "draft" }}</span>{% endif %}</p>
+<a class="button" href="/{{ 'quizzes' if teacher else 'take' }}/{{ q.id }}">{{ "Edit" if teacher else "Start quiz" }}</a>
+{% if teacher %}<a href="/quizzes/{{ q.id }}/results">Results</a>{% endif %}</li>
+{% else %}<li>{{ "Add material below to make your first quiz." if teacher else "Nothing assigned yet. Check back soon." }}</li>{% endfor %}</ul>
+{% if teacher %}<div class="cols"><section class="card" id="add"><h2>Add lecture material</h2>
+<form method="post" action="/sources" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Title <input name="title" required></label>
+<label class="drop">Upload PDF, DOCX, PPTX or TXT (up to 5 MB) <input type="file" name="file" accept=".pdf,.docx,.pptx,.txt"></label>
+<label>Or paste text <textarea name="text" rows="5"></textarea></label><button class="wide">Add material</button></form></section>
+<section><h2>Materials</h2><ul class="list">{% for s in sources %}<li><a href="/sources/{{ s.id }}">{{ s.title }}</a></li>{% else %}<li>No material yet.</li>{% endfor %}</ul></section></div>{% endif %}
+<h2>Attempt history</h2><ul class="list">{% for a in history %}<li>{% if teacher %}{{ a.email }}: {{ a.title }}{% else %}<a href="/result/{{ a.id }}">{{ a.title }}</a>{% endif %}
+<b class="side">{{ a.score }}/{{ a.total }}{% if a.late %} (late){% endif %}</b><small>{{ a.created }} UTC</small></li>{% else %}<li>No attempts yet.</li>{% endfor %}</ul>
+<script>const box = document.getElementById("find");
+if (box) box.oninput = () => box.nextElementSibling.querySelectorAll("li").forEach(li =>
+  li.hidden = !li.textContent.toLowerCase().includes(box.value.toLowerCase()));</script>
+{% endblock %}

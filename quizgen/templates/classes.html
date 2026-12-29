@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Classes</h1>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% if teacher %}<label>New class name <input name="name" required maxlength="80"></label><button>Create class</button>
+{% else %}<label>Class code from your instructor <input name="code" required></label><button>Join class</button>{% endif %}</form>
+{% for c in rows %}<h2>{{ c.name }}</h2>
+{% if teacher %}<p>Join code: <b>{{ c.code }}</b></p><ul class="list">{% for s in report[c.id] %}<li>{{ s.email }}
+<span class="side">{{ s.n }} attempt{{ "" if s.n == 1 else "s" }}{% if s.n %}, average {{ s.avg|int }}%{% endif %}</span></li>
+{% else %}<li>No students yet. Share the join code.</li>{% endfor %}</ul>{% endif %}
+{% else %}<p>No classes yet.</p>{% endfor %}{% endblock %}

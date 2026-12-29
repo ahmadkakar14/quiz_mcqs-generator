@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}<h1>{{ quiz.title }}</h1>
+<p class="progress">{% for q in questions %}<a class="dot" href="#q{{ loop.index0 }}">{{ loop.index }}</a>{% endfor %}<progress id="bar" value="0" max="{{ questions|length }}" aria-label="Questions answered"></progress></p>
+{% if left is not none %}<p role="timer">Time left: <b id="clock"></b></p>{% endif %}
+<p>{% if quiz.negative %}Each wrong answer costs {{ quiz.negative }} marks. You may skip questions. {% endif %}<span id="status" role="status"></span></p>
+<form method="post" id="quiz"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% for q in questions %}{% set n = loop.index0 %}<fieldset id="q{{ n }}"><legend>{{ loop.index }}. {{ q.question }}</legend>
+{% for o in q.options %}<label class="opt"><input type="radio" name="q{{ n }}" value="{{ loop.index0 }}" {% if saved.get("q" ~ n) == loop.index0|string %}checked{% endif %} {% if not quiz.negative %}required{% endif %}> {{ o }}</label>{% endfor %}
+</fieldset>{% endfor %}<button>Submit answers</button></form>
+<script>const count = () => bar.value = quiz.querySelectorAll("input:checked").length;
+const paint = () => document.querySelectorAll(".dot").forEach((d, i) =>
+  d.classList.toggle("done", !!quiz.querySelector(`[name=q${i}]:checked`)));
+count(); paint();
+quiz.onchange = () => { count(); paint();
+  fetch("/take/{{ quiz.id }}/save", { method: "POST", body: new URLSearchParams(new FormData(quiz)) })
+    .then(r => status.textContent = r.status === 204 ? "Answers saved" : "Not saved. Refresh the page.")
+    .catch(() => status.textContent = "Not saved. Check your connection."); };
+{% if left is not none %}const end = Date.now() + {{ left }} * 1000;
+const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+  clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (!s) { clearInterval(timer); quiz.submit(); } };
+const timer = setInterval(tick, 500); tick();{% endif %}</script>{% endblock %}
